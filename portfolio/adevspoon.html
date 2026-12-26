@@ -1,17 +1,76 @@
 ---
 layout: case
-title: 개발 한 스푼 | 발급 동시성과 신고 알림 복구
+title: 개발 한 스푼 | 답변 참여, 발급 동시성, 알림 복구
 permalink: /portfolio/adevspoon/
 project: adevspoon
 ---
+<section class="overview" aria-labelledby="overview-title">
+  <h2 id="overview-title">서비스 구조</h2>
+  <p>매일 CS 질문을 발급하고, 답변과 토론으로 학습을 이어가는 서비스입니다. 하루 평균 약 150명, 많을 때는 300명이 방문한 실제 운영 서비스입니다.</p>
+<figure class="figure">
+  <figcaption>전체 아키텍처<small>API와 배치가 같은 도메인 로직을 사용합니다.</small></figcaption>
+  <div class="figure__body"><div class="figure__wide">
+<svg viewBox="0 0 1000 250" role="img" aria-label="회원 요청이 api, domain, infrastructure를 거쳐 MySQL과 Slack으로 이어지는 구조"><defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#66727a"/></marker></defs><defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9b4949"/></marker></defs>
+<rect class="d-box" x="10" y="48" width="100" height="56" rx="8"/><text class="d-t " x="60.0" y="81.0">회원</text>
+<rect class="d-zone" x="160" y="14" width="560" height="222" rx="12"/>
+<text class="d-s d-l d-a" x="180" y="38">Spring Boot 애플리케이션 (Kotlin)</text>
+<rect class="d-soft" x="184" y="48" width="130" height="56" rx="8"/><text class="d-t " x="249.0" y="81.0">api</text>
+<rect class="d-soft" x="184" y="158" width="130" height="56" rx="8"/><text class="d-t " x="249.0" y="191.0">batch</text>
+<rect class="d-main" x="376" y="103" width="130" height="56" rx="8"/><text class="d-t d-w" x="441.0" y="136.0">domain</text>
+<rect class="d-soft" x="568" y="103" width="130" height="56" rx="8"/><text class="d-t " x="633.0" y="136.0">infrastructure</text>
+<rect class="d-box" x="800" y="40" width="180" height="56" rx="8"/><text class="d-t " x="890.0" y="73.0">MySQL</text>
+<rect class="d-box" x="800" y="122" width="180" height="56" rx="8"/><text class="d-t " x="890.0" y="155.0">Slack Webhook</text>
+<text class="d-s" x="890" y="202">관리자가 신고 알림 수신</text>
+<path class="d-line" d="M110 76H182" marker-end="url(#ar1)" />
+<path class="d-line" d="M314 76H345V121H374" marker-end="url(#ar1)" />
+<path class="d-line" d="M314 186H345V141H374" marker-end="url(#ar1)" />
+<path class="d-line" d="M506 131H566" marker-end="url(#ar1)" />
+<path class="d-line" d="M698 121H760V68H798" marker-end="url(#ar1)" />
+<path class="d-line" d="M698 141H760V150H798" marker-end="url(#ar1)" /></svg>
+  </div><ol class="steps only-narrow" aria-label="개발 한 스푼 요청 처리 순서"><li><strong>api · batch</strong>회원 요청과 배치 작업이 들어오는 곳</li><li class="key"><strong>domain</strong>두 진입점이 같은 도메인 로직을 사용</li><li><strong>infrastructure</strong>외부 시스템과 연결</li><li><strong>MySQL · Slack Webhook</strong>데이터 저장, 관리자에게 신고 알림 전송</li></ol></div>
+</figure>
+</section>
+
+<section class="experience" id="category-question" aria-labelledby="category-title">
+  <header class="experience-heading">
+    <p class="eyebrow">사용자 경험</p>
+    <h2 id="category-title">관심 카테고리 발급으로 늘린 답변 참여</h2>
+    <p class="problem"><strong>문제</strong>질문을 전체에서 무작위로 발급해, 관심 없는 분야의 질문은 답변 없이 넘기는 회원이 많았습니다.</p>
+  </header>
+  <figure class="figure figure--key">
+    <figcaption>하루 평균 답변 회원 비율<small>점 하나는 회원 10명, 전체 150명입니다.</small></figcaption>
+    <div class="figure__body two-up">
+      <div><p class="row-label">도입 전 · 100명</p><span class="big">66.7%</span><div class="people" role="img" aria-label="150명 중 100명 답변">{% for i in (1..15) %}<i{% if i <= 10 %} class="on"{% endif %}></i>{% endfor %}</div></div>
+      <div><p class="row-label">도입 후 · 120명</p><span class="big">80.0%</span><div class="people" role="img" aria-label="150명 중 120명 답변">{% for i in (1..15) %}<i{% if i <= 12 %} class="on"{% endif %}></i>{% endfor %}</div></div>
+    </div>
+  </figure>
+  <figure class="figure">
+    <figcaption>질문을 고르는 순서</figcaption>
+    <div class="figure__body"><ol class="steps">
+      <li class="key"><strong>관심 카테고리 확인</strong>선택하지 않은 회원은 전체 카테고리 사용</li>
+      <li><strong>이미 받은 질문 제외</strong>같은 질문이 다시 나오지 않음</li>
+      <li><strong>후보 중 1개 선택</strong>후보가 없으면 소진을 알리고 다른 카테고리로 유도</li>
+      <li><strong>발급 기록 저장</strong>마지막 질문인지도 함께 반환</li>
+    </ol></div>
+  </figure>
+  <div class="verification">
+    <h3 class="section-label">결과</h3>
+    <div class="metrics">
+      <div class="metric"><strong>+13.3%p</strong><span>하루 평균 답변 회원 비율</span></div>
+      <div class="metric"><strong>+20명</strong><span>하루 평균 답변 회원 (100명 → 120명)</span></div>
+      <div class="metric"><strong>80%</strong><span>답변 회원의 발급 요청 중 카테고리를 선택한 비율</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="experience" id="daily-question" aria-labelledby="daily-title">
   <header class="experience-heading">
-    <p class="eyebrow">01 / CONCURRENCY · MySQL Named Lock, Spring AOP</p>
+    <p class="eyebrow">동시성 · MySQL Named Lock, Spring AOP</p>
     <h2 id="daily-title">하루 한 번의 발급을 지키는 동시성 제어</h2>
     <p class="problem"><strong>문제</strong>동시 요청으로 사용자별 하루 1회 질문 발급 정책이 깨질 수 있었습니다.</p>
   </header>
   {% include portfolio/daily-question.html %}
-  <div class="analysis-grid">
+  <div class="analysis-grid analysis-grid--code">
     <div>
       <h3 class="section-label">판단 근거</h3>
       <p class="decision-lead">발급 여부를 판단하는 전체 과정이<br>사용자 단위 임계구역이었습니다.</p>
@@ -60,11 +119,7 @@ fun getOrCreateTodayQuestion(request: GetTodayQuestion): QuestionInfo {
   </div>
   <div class="verification">
     <h3 class="section-label">검증 결과</h3>
-    <div class="metrics">
-      <div class="metric"><strong>3개</strong><span>동일 사용자의 동시 요청</span></div>
-      <div class="metric"><strong>동일 ID</strong><span>세 요청의 질문 반환값</span></div>
-      <div class="metric"><strong>이력 재사용</strong><span>후속 요청의 처리 방식</span></div>
-    </div>
+    <p class="result-line">동시 요청 3개가 모두 <strong>같은 질문 ID</strong>를 받았습니다</p>
     <p>멀티스레드 통합 테스트에서 반환된 질문 ID를 비교했습니다. 검증 범위는 같은 사용자의 동시 발급 시나리오입니다.</p>
   </div>
   <aside class="limits"><h3>한계 · 다음 단계</h3><p>DB Failover나 락 연결 단절은 별도 장애 시나리오입니다. 사용자·날짜 기준 UNIQUE 제약을 추가하고, 락 연결 단절 시에도 중복 이력이 남지 않는지 검증해야 합니다.</p></aside>
@@ -72,12 +127,12 @@ fun getOrCreateTodayQuestion(request: GetTodayQuestion): QuestionInfo {
 
 <section class="experience" id="report-notification" aria-labelledby="report-title">
   <header class="experience-heading">
-    <p class="eyebrow">02 / RELIABILITY · Transactional Outbox, Scheduler</p>
+    <p class="eyebrow">신뢰성 · Transactional Outbox, Scheduler</p>
     <h2 id="report-title">누락된 신고 알림을 복구 가능한 작업으로</h2>
     <p class="problem"><strong>문제</strong>운영 중 신고 데이터는 저장됐지만 Slack 알림이 누락되는 사례가 발생했습니다.</p>
   </header>
   {% include portfolio/report-notification.html %}
-  <div class="analysis-grid">
+  <div class="analysis-grid analysis-grid--code">
     <div>
       <h3 class="section-label">원인과 판단 근거</h3>
       <p class="decision-lead">실패를 감지하는 것과<br>작업을 잃지 않는 것은 별개의 문제였습니다.</p>

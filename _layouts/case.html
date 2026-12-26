@@ -1,26 +1,37 @@
 {% assign project = site.data.portfolio | where: 'id', page.project | first %}
 <!DOCTYPE html>
 <html lang="ko">
-{% include head.html portfolio=true %}
+{% include head.html %}
 <body id="top" class="portfolio {{ project.id }}">
   {% include portfolio/nav.html %}
   <main id="main">
-    <header class="project-intro wrap">
-      <a class="back-link" href="{{ '/portfolio/' | relative_url }}"><span aria-hidden="true">←</span> 전체 프로젝트</a>
-      <p class="eyebrow">{{ project.period | join: '<br>' }}<br>{{ project.role }}</p>
-      <h1>{{ project.name }}</h1>
-      <p class="project-subtitle">{{ project.summary }}</p>
-      <p class="project-focus">{{ project.focus }}</p>
-      <div class="intro-index"><span>{{ project.stack | join: ' · ' }}</span><a href="{{ project.github }}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div>
+    <header class="case-hero">
+      <div class="wrap">
+        <a class="back-link" href="{{ '/portfolio/' | relative_url }}"><span aria-hidden="true">←</span> 전체 프로젝트</a>
+        <div class="case-hero__top">
+          <div>
+            <h1>{{ project.name }}</h1>
+            <p class="case-hero__summary">{{ project.summary }}</p>
+            <p class="case-hero__focus">{{ project.focus }}</p>
+          </div>
+          {% assign cover = project.cases | first %}
+          <div class="visual visual--dark" role="img" aria-label="{{ cover.alt }}">{% include covers/{{ cover.id }}.svg %}</div>
+        </div>
+        <dl class="project__facts">
+          <div><dt>기간</dt><dd>{{ project.period | join: ' · ' }}</dd></div>
+          <div><dt>역할</dt><dd>{{ project.role }}</dd></div>
+          <div><dt>기술</dt><dd>{{ project.stack | join: ', ' }}</dd></div>
+          {% if project.github %}<div><dt>코드</dt><dd><a href="{{ project.github }}" target="_blank" rel="noopener noreferrer">GitHub에서 보기 ↗</a></dd></div>{% endif %}
+        </dl>
+      </div>
     </header>
-    <nav class="case-nav" aria-label="프로젝트 경험"><div class="wrap">
-      {% for case in project.cases %}<a href="#{{ case.id }}">{{ case.number }} <span>{{ case.title }}</span></a>{% endfor %}
+    <nav class="case-nav" aria-label="프로젝트 사례" data-spy><div class="wrap">
+      {% for case in project.cases %}<a href="#{{ case.id }}">{{ case.nav }}</a>{% endfor %}
     </div></nav>
     <div class="wrap case-content">{{ content }}</div>
-    <nav class="project-next wrap" aria-label="다른 프로젝트">
-      <a href="{{ '/portfolio/' | relative_url }}"><span aria-hidden="true">←</span> 전체 프로젝트</a>
-      {% for other in site.data.portfolio %}{% unless other.id == project.id %}<a href="{{ other.url | relative_url }}">{{ other.name }} <span aria-hidden="true">→</span></a>{% endunless %}{% endfor %}
-    </nav>
+    {% for other in site.data.portfolio %}{% unless other.id == project.id %}
+    <a class="project-next" href="{{ other.url | relative_url }}"><span class="wrap"><small>다음 프로젝트</small><strong>{{ other.name }}</strong><span>{{ other.summary }} →</span></span></a>
+    {% endunless %}{% endfor %}
   </main>
   {% include portfolio/footer.html %}
 </body>

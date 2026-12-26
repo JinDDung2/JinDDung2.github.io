@@ -1,0 +1,8 @@
+- name: Language
+  items: Java, Kotlin, Python
+- name: Framework
+  items: Spring Boot, FastAPI
+- name: Database
+  items: MySQL, Redis, PostgreSQL(pgvector)
+- name: Tools / Infra
+  items: Git, Docker, AWS

@@ -1,0 +1,142 @@
+---
+layout: case
+title: 모은 | 근거를 추적할 수 있는 금융 AI 답변
+permalink: /portfolio/moeun/
+project: moeun
+---
+<section class="overview" aria-labelledby="overview-title">
+  <h2 id="overview-title">숫자는 계산 엔진이, AI는 설명만</h2>
+  <p>금융 서비스에서 AI가 금액을 틀리면 신뢰가 무너집니다. 그래서 AI 서버는 계산하지 않고, Spring 엔진이 만든 결과를 인용하고 설명하는 역할만 맡습니다.</p>
+<figure class="figure">
+  <figcaption>전체 아키텍처<small>팀 돈워리의 신한 커리어넥스트 해커톤 프로젝트에서 AI 서버를 전담했습니다.</small></figcaption>
+  <div class="figure__body"><div class="figure__wide">
+<svg viewBox="0 0 1000 330" role="img" aria-label="사용자 요청이 React와 Spring을 거쳐 AI 서버의 에이전트 루프로 가고, 응답 보정 후 저장되어 화면에 나오는 구조"><defs><marker id="mo1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#66727a"/></marker></defs><defs><marker id="mo2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9b4949"/></marker></defs>
+<rect class="d-box" x="10" y="60" width="90" height="56" rx="8"/><text class="d-t " x="55.0" y="93.0">사용자</text>
+<rect class="d-box" x="130" y="60" width="90" height="56" rx="8"/><text class="d-t " x="175.0" y="93.0">React</text>
+<rect class="d-box" x="250" y="60" width="120" height="56" rx="8"/><text class="d-t " x="310.0" y="85.0">Spring</text><text class="d-s " x="310.0" y="105.0">계산 엔진</text>
+<rect class="d-zone" x="410" y="14" width="410" height="302" rx="12"/><text class="d-s d-l d-a" x="428" y="38">FastAPI AI 서버 · 담당 영역</text>
+<rect class="d-main" x="430" y="56" width="160" height="64" rx="8"/><text class="d-t d-w" x="510.0" y="85.0">에이전트 루프</text><text class="d-s d-w" x="510.0" y="105.0">Claude · 최대 6번</text>
+<rect class="d-main" x="640" y="56" width="160" height="64" rx="8"/><text class="d-t d-w" x="720.0" y="85.0">응답 보정</text><text class="d-s d-w" x="720.0" y="105.0">assemble</text>
+<rect class="d-box" x="860" y="60" width="130" height="56" rx="8"/><text class="d-t " x="925.0" y="85.0">Spring</text><text class="d-s " x="925.0" y="105.0">DB 저장 → 화면</text>
+<rect class="d-soft" x="430" y="166" width="370" height="38" rx="8"/><text class="d-t " x="615.0" y="190.0">recalculate · 바꾼 조건으로 다시 계산</text>
+<rect class="d-soft" x="430" y="214" width="370" height="38" rx="8"/><text class="d-t " x="615.0" y="238.0">revert_conditions · 바꾼 조건 되돌리기</text>
+<rect class="d-soft" x="430" y="262" width="370" height="38" rx="8"/><text class="d-t " x="615.0" y="286.0">search_documents · 운용사 공시 검색</text>
+<rect class="d-box" x="250" y="254" width="120" height="54" rx="8"/><text class="d-t " x="310.0" y="278.0">pgvector</text><text class="d-s " x="310.0" y="298.0">공시 청크 545개</text>
+<path class="d-line" d="M100 88H128" marker-end="url(#mo1)" />
+<path class="d-line" d="M220 88H248" marker-end="url(#mo1)" />
+<path class="d-line" d="M370 88H428" marker-end="url(#mo1)" />
+<path class="d-line" d="M590 88H638" marker-end="url(#mo1)" />
+<path class="d-line" d="M800 88H858" marker-end="url(#mo1)" />
+<path class="d-line" d="M510 120V164" marker-end="url(#mo1)" />
+<path class="d-line" d="M430 281H372" marker-end="url(#mo1)" />
+<path class="d-line" d="M430 185H310V118" marker-end="url(#mo1)" />
+<text class="d-s d-l" x="522" y="147">도구 3개 호출</text></svg>
+  </div><ol class="steps only-narrow" aria-label="모은 요청 처리 순서"><li><strong>사용자 → React → Spring</strong>Spring이 계산 엔진을 맡음</li><li class="key"><strong>에이전트 루프</strong>Claude가 도구 3개를 최대 6번 호출: 다시 계산, 조건 되돌리기, 공시 검색</li><li class="key"><strong>응답 보정 (assemble)</strong>서버가 확인한 사실과 대조해 인용·숫자·형식을 고침</li><li><strong>Spring → 화면</strong>DB에 저장한 뒤 보여줌</li></ol></div>
+</figure>
+</section>
+
+<section class="experience" id="answer-trust" aria-labelledby="trust-title">
+  <header class="experience-heading">
+    <p class="eyebrow">답변 신뢰</p>
+    <h2 id="trust-title">근거 없는 숫자와 인용을 막는 답변 검증</h2>
+    <p class="problem"><strong>문제</strong>모델은 금액을 잘못 계산하거나, 검색하지 않은 근거 번호를 지어낼 수 있습니다.</p>
+  </header>
+  <figure class="figure figure--key">
+    <figcaption>답변이 화면에 나가기 전 거치는 검사<small>모델이 쓴 답을 그대로 내보내지 않습니다.</small></figcaption>
+    <div class="figure__body"><ul class="tiles">
+      <li><strong>인용 대조</strong>이번 요청에서 실제로 검색된 청크 id만 최대 5개까지 남깁니다.</li>
+      <li><strong>숫자 대조</strong>금액·기간·날짜를 계산 결과와 글자 그대로 비교합니다. 근거가 없으면 답변 전체를 차단합니다.</li>
+      <li><strong>정책 검사</strong>개별 종목 추천이나 내부 키 노출이 있으면 고칠 점을 알려 주고 한 번만 다시 생성합니다.</li>
+    </ul></div>
+  </figure>
+  <div class="verdicts">
+    <div><strong>공시 문서 속 숫자도 근거로 인정하지 않습니다</strong><p>답변의 숫자는 이번 요청의 계산 결과 표시값과 일치해야 합니다.</p></div>
+    <div><strong>서로 다른 운용사 2곳 이상을 인용합니다</strong><p>검색 후보가 한 운용사로 쏠리면 그곳을 빼고 한 번 더 검색해 섞습니다.</p></div>
+  </div>
+</section>
+
+<section class="experience" id="search-scope" aria-labelledby="scope-title">
+  <header class="experience-heading">
+    <p class="eyebrow">RAG 검색</p>
+    <h2 id="scope-title">다른 종목의 공시가 섞이지 않는 검색</h2>
+    <p class="problem"><strong>문제</strong>“내 나스닥 ETF 위험이 뭐야?”라는 질문에 S&amp;P500 투자설명서를 인용했습니다.</p>
+  </header>
+  <figure class="figure figure--key">
+    <figcaption>코스피200 위험 질문의 상위 5개 청크<small>다른 종목 청크가 2개에서 0개로 줄었습니다.</small></figcaption>
+    <div class="figure__body">
+      <p class="row-label">필터 적용 전</p>
+      <div class="chunks"><span>KODEX 200</span><span>KODEX 200</span><span>KODEX 200</span><span class="off">나스닥 100</span><span class="off">나스닥 100</span></div>
+      <p class="row-label">필터 적용 후</p>
+      <div class="chunks"><span>KODEX 200</span><span>KODEX 200</span><span>KODEX 200</span><span>KODEX 200</span><span>KODEX 200</span></div>
+    </div>
+  </figure>
+  <div class="analysis-grid">
+    <div>
+      <h3 class="section-label">원인</h3>
+      <p class="decision-lead">투자설명서끼리 표현이 비슷해, 벡터 거리만으로는 종목을 구분할 수 없었습니다.</p>
+    </div>
+    <div>
+      <h3 class="section-label">해결</h3>
+      <ul class="decision-list">
+        <li><strong>종목 코드 필터:</strong> 백엔드 종목 코드와 공시 문서 코드가 달라 둘을 잇는 매핑을 만들었습니다.</li>
+        <li><strong>서버에서 보장:</strong> 모델이 종목을 빠뜨려도, “내 ETF”라고 하면 서버가 계획의 종목을 읽어 필터를 겁니다.</li>
+      </ul>
+    </div>
+  </div>
+  <figure class="figure">
+    <figcaption>공시 문서를 적재하는 순서<small>외부로 전송되는 임베딩보다 이용 허락을 먼저 확인합니다.</small></figcaption>
+    <div class="figure__body"><ol class="steps">
+      <li><strong>텍스트 추출</strong>운용사 공시 PDF 4건</li>
+      <li><strong>본문 해시</strong>sha256으로 개정본 식별</li>
+      <li class="key"><strong>이용 허락 확인</strong>URL·운용사·유형·해시가 모두 일치</li>
+      <li><strong>청킹·임베딩</strong>청크 545개, 1536차원</li>
+      <li><strong>한 번에 저장</strong>이전 문서는 검색에서만 제외</li>
+    </ol>
+    <p class="figure__note">이전 문서를 지우지 않으므로 과거 답변의 인용이 깨지지 않습니다.</p></div>
+  </figure>
+</section>
+
+<section class="experience" id="search-quality" aria-labelledby="quality-title">
+  <header class="experience-heading">
+    <p class="eyebrow">검색 평가</p>
+    <h2 id="quality-title">감 대신 골든 셋으로 측정한 검색 품질</h2>
+    <span class="tag">해커톤이 끝난 뒤 혼자 진행한 실험 · 2026.12.01</span>
+    <p class="problem"><strong>문제</strong>사람이 훑어보고 매긴 판정으로는 개선 전후를 비교할 수 없었습니다.</p>
+  </header>
+  <figure class="figure figure--key">
+    <figcaption>검색 방식을 하나씩 더했을 때의 점수<small>사용자 말투의 질문 30개, LLM 판정 기준입니다. 1에 가까울수록 좋습니다.</small></figcaption>
+    <div class="figure__body two-up">
+      <div><p class="row-label">Hit@5 · 상위 5개 안에 정답이 있는 비율</p><div class="bars"><div><span>벡터 (운영)</span><span class="track"><b style="--v:0.8"></b></span><strong>0.80</strong></div><div><span>+ 하이브리드</span><span class="track"><b style="--v:0.93"></b></span><strong>0.93</strong></div><div class=best><span>+ 검색어 재작성</span><span class="track"><b style="--v:1.0"></b></span><strong>1.00</strong></div></div></div>
+      <div><p class="row-label">MRR@5 · 정답이 얼마나 위에 있는지</p><div class="bars"><div><span>벡터 (운영)</span><span class="track"><b style="--v:0.55"></b></span><strong>0.55</strong></div><div><span>+ 하이브리드</span><span class="track"><b style="--v:0.77"></b></span><strong>0.77</strong></div><div class=best><span>+ 검색어 재작성</span><span class="track"><b style="--v:0.92"></b></span><strong>0.92</strong></div></div></div>
+    </div>
+  </figure>
+  <div class="analysis-grid">
+    <div>
+      <h3 class="section-label">개선 방법</h3>
+      <ul class="decision-list">
+        <li><strong>하이브리드 검색:</strong> 벡터 검색과 BM25를 RRF로 합쳐, “손실”이 “손해배상 책임”으로 끌려가는 의미 쏠림을 줄였습니다.</li>
+        <li><strong>검색어 재작성:</strong> “못 팔 수도 있어?” 같은 구어체를 “유동성위험” 같은 공시 용어로 바꿔 검색합니다. “팔고 싶을 때 못 팔 수도 있어?”는 오히려 첫 정답이 1위에서 5위로 밀려, 원 질문도 함께 검색합니다.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="section-label">좋은 결과를 의심한 이유</h3>
+      <p>재작성기와 정답 라벨이 모두 공시 용어를 써서 점수가 부풀 수 있었습니다. 그래서 다른 모델이 어떤 방식의 결과인지 모르는 상태로 다시 채점했고, 두 채점의 일치율은 85%였습니다.</p>
+    </div>
+  </div>
+  <div class="verdicts">
+    <div><strong>확정한 결론</strong><p>하이브리드 검색과 검색어 재작성은 두 채점에서 모두 효과가 있었습니다.</p></div>
+    <div class="open"><strong>주장하지 않은 결론</strong><p>새 청킹 방식은 정규식 채점에서 0.67 → 0.80으로 올랐지만, LLM 판정에서는 0.80 → 0.77이었습니다.</p></div>
+  </div>
+  <details>
+    <summary>전체 측정값 보기</summary>
+    <table>
+      <thead><tr><th scope="col">조합</th><th scope="col">정규식 Hit@5 / MRR@10</th><th scope="col">LLM 판정 Hit@5 / MRR@5 / P@5</th></tr></thead>
+      <tbody>
+        <tr><td>벡터 (운영)</td><td>0.67 / 0.51</td><td>0.80 / 0.55 / 0.33</td></tr>
+        <tr><td>+ 하이브리드</td><td>0.83 / 0.68</td><td>0.93 / 0.77 / 0.48</td></tr>
+        <tr><td>+ 검색어 재작성</td><td>0.93 / 0.87</td><td>1.00 / 0.92 / 0.69</td></tr>
+      </tbody>
+    </table>
+  </details>
+  <aside class="limits"><h3>한계</h3><p>질문이 30개라 1문항이 0.033점입니다. 작은 차이는 경향으로만 봅니다. 운영에서는 모델이 검색어를 직접 쓰므로, 실험의 “운영” 기준점은 실제보다 나쁠 수 있습니다. 재작성 호출의 지연과 비용은 측정하지 않았고, 운영의 HNSW 근사 검색과는 순위가 조금 다를 수 있습니다.</p></aside>
+</section>

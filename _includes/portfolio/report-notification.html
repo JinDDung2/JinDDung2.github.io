@@ -1,21 +1,31 @@
-<figure class="structure" data-diagram="report-notification">
-  <figcaption>신고 저장과 외부 알림의 경계</figcaption>
-  <div class="diagram-grid">
-    <div class="diagram-side before">
-      <div class="diagram-label">BEFORE <span>실패한 외부 호출이 기록되지 않음</span></div>
-      <div class="node">신고 저장 로직</div><div class="down" aria-hidden="true">↓</div>
-      <div class="node risk">Slack Webhook 실패</div><div class="down" aria-hidden="true">↓</div>
-      <div class="node risk">알림 누락<small>재처리할 발송 상태 없음</small></div>
-      <p class="flow-caption">운영에서 <strong>신고 저장 / 알림 누락</strong> 사례 확인</p>
-    </div>
-    <div class="diagram-side after">
-      <div class="diagram-label">AFTER <span>커밋 후 처리 + 상태 기반 복구</span></div>
-      <div class="flow"><div class="node">신고 + Outbox 저장<small>동일 트랜잭션</small></div><span class="arrow" aria-hidden="true">→</span><div class="node good">Commit</div></div>
-      <div class="down" aria-hidden="true">↓</div>
-      <div class="node">AFTER_COMMIT 이벤트<small>조건부 선점 → Slack 전송</small></div>
-      <div class="down" aria-hidden="true">↓</div>
-      <div class="split-path"><div class="node good">SUCCESS</div><div class="node risk">FAILED</div></div>
-      <p class="flow-caption"><strong>Scheduler ↻</strong> 1·5·15분 간격 · 최초 포함 최대 4회</p>
-    </div>
-  </div>
+<figure class="figure figure--key">
+  <figcaption>실패해도 발송 요청이 DB에 남습니다<small>신고와 발송 요청은 함께 저장되거나 함께 롤백됩니다.</small></figcaption>
+  <div class="figure__body"><div class="figure__wide">
+<svg viewBox="0 0 1000 300" role="img" aria-label="신고와 Outbox를 함께 커밋한 뒤 Slack으로 보내고 실패하면 스케줄러가 다시 보내는 구조"><defs><marker id="ob1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#66727a"/></marker></defs><defs><marker id="ob2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9b4949"/></marker></defs>
+<rect class="d-zone" x="10" y="34" width="210" height="170" rx="12"/><text class="d-s d-l d-a" x="14" y="24">하나의 DB 트랜잭션</text>
+<rect class="d-soft" x="30" y="52" width="170" height="56" rx="8"/><text class="d-t " x="115.0" y="85.0">신고 저장</text>
+<rect class="d-main" x="30" y="128" width="170" height="56" rx="8"/><text class="d-t d-w" x="115.0" y="153.0">Outbox 저장</text><text class="d-s d-w" x="115.0" y="173.0">PENDING</text>
+<rect class="d-soft" x="300" y="89" width="170" height="60" rx="8"/><text class="d-t " x="385.0" y="116.0">발송 서비스</text><text class="d-s " x="385.0" y="136.0">조건부 UPDATE로 선점</text>
+<rect class="d-box" x="560" y="89" width="130" height="60" rx="8"/><text class="d-t " x="625.0" y="124.0">Slack</text>
+<rect class="d-soft" x="790" y="34" width="190" height="60" rx="8"/><text class="d-t " x="885.0" y="61.0">SUCCESS</text><text class="d-s " x="885.0" y="81.0">발송 완료 기록</text>
+<rect class="d-box" x="790" y="144" width="190" height="60" rx="8"/><text class="d-t d-r" x="885.0" y="171.0">FAILED</text><text class="d-s d-r" x="885.0" y="191.0">원인·시도 횟수 기록</text>
+<path class="d-line" d="M220 119H298" marker-end="url(#ob1)" />
+<text class="d-s" x="259" y="108">커밋 후</text><text class="d-s" x="690" y="252">재시도 가능한 경우</text>
+<path class="d-line" d="M470 119H558" marker-end="url(#ob1)" />
+<path class="d-line" d="M690 109H740V64H788" marker-end="url(#ob1)" />
+<path class="d-risk" d="M690 129H740V174H788" marker-end="url(#ob2)" />
+<path class="d-risk" d="M885 204V262H480" marker-end="url(#ob2)" />
+<rect class="d-box" x="290" y="232" width="190" height="60" rx="8"/><text class="d-t " x="385.0" y="259.0">재처리 스케줄러</text><text class="d-s " x="385.0" y="279.0">60초 간격 조회</text>
+<path class="d-risk" d="M385 232V151" marker-end="url(#ob2)" /></svg>
+  </div><ol class="steps only-narrow" aria-label="알림 발송과 재처리 순서"><li class="key"><strong>신고 + Outbox 저장</strong>하나의 DB 트랜잭션</li><li><strong>커밋 후 발송</strong>조건부 UPDATE로 선점한 뒤 Slack 전송</li><li><strong>성공하면 SUCCESS</strong>발송 완료를 기록</li><li class="stop"><strong>실패하면 FAILED</strong>원인과 시도 횟수를 기록</li><li><strong>재처리 스케줄러</strong>재시도 가능한 실패만 60초 간격으로 찾아 다시 전송</li></ol></div>
+</figure>
+<figure class="figure">
+  <figcaption>재시도 간격<small>실패할 때마다 간격을 늘리고, 최초 전송을 포함해 최대 4회 시도합니다.</small></figcaption>
+  <div class="figure__body"><ol class="steps">
+    <li class="key"><strong>1차 전송</strong>커밋 직후</li>
+    <li><strong>2차</strong>1분 뒤</li>
+    <li><strong>3차</strong>5분 뒤</li>
+    <li><strong>4차</strong>15분 뒤</li>
+    <li class="stop"><strong>최종 실패</strong>원인을 남기고 종료</li>
+  </ol></div>
 </figure>

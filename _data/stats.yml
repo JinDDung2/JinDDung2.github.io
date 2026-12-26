@@ -1,0 +1,23 @@
+# 메인 첫 화면의 핵심 수치. 출처: 이력서·포트폴리오 PDF
+- before: "66.7"
+  value: "80.0"
+  unit: "%"
+  label: 답변 회원 비율
+  note: 개발 한 스푼 · 하루 평균 150명 기준
+  url: /portfolio/adevspoon/#category-question
+- before: "0.80"
+  value: "1.00"
+  label: 검색 적중률 Hit@5
+  note: 모은 · 해커톤 이후 실험, 30문항 LLM 판정
+  url: /portfolio/moeun/#search-quality
+- before: "2"
+  value: "0"
+  unit: 건
+  label: 다른 종목 공시 혼입
+  note: 모은 · 코스피200 질문의 상위 5개 청크
+  url: /portfolio/moeun/#search-scope
+- value: "1"
+  unit: 회
+  label: 동시 처리 시 알림 발송
+  note: 개발 한 스푼 · 8개 스레드 테스트
+  url: /portfolio/adevspoon/#report-notification
