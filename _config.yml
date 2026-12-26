@@ -41,7 +41,7 @@ additional_links:
 # about_title: About Me (Use this to override about section title)
 about_profile_image: (eg. images/profile.jpg)
 about_content: |
-  문제가 발생하면 해결 기술부터 선택하기보다, 재현과 실험을 통해 원인을 확인하는 것을 중요하게 생각합니다. 선착순 쿠폰 발급 프로젝트에서는 동시성 오류와 DB 병목을 단계별로 검증하며 아키텍처를 개선했습니다. 예상과 다른 결과가 나왔을 때 원인을 파고들고, 새로운 가설을 세워 검증하며 해결책을 찾아가는 과정에서 개발의 즐거움을 느낍니다.
+  문제가 발생하면 해결 기술부터 선택하기보다, 재현과 실험을 통해 원인을 확인하는 것을 중요하게 생각합니다. 예상과 다른 결과가 나왔을 때 원인을 파고들고, 새로운 가설을 세워 검증하며 해결책을 찾아가는 과정에서 개발의 즐거움을 느낍니다.
 
 # Projects Section
 # projects_title: Projects
