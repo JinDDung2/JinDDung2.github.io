@@ -25,7 +25,7 @@
 - id: moeun
   name: 모은
   role: AI 서버 전담 · 팀 3명
-  period: 2026.11.12 ~ 2026.11.26
+  period: 2026.11.12 ~ 2026.11.27
   summary: 목표 기반 개인 자산관리 AI 에이전트
   focus: 모델 출력보다 서버가 기록한 사실을 믿도록 설계했습니다.
   url: /portfolio/moeun/
@@ -65,7 +65,7 @@
 
 - id: adevspoon
   name: 개발 한 스푼
-  role: Backend 20% 기여 · 팀 5명
+  role: 팀 5명 · 백엔드의 20% 기여 (후발 참여)
   period:
     - 개발 2024.03 ~ 2024.06
     - 운영 ~ 2025.01
@@ -88,12 +88,12 @@
     - id: daily-question
       problem: "같은 회원이 동시에 요청하면 오늘의 질문이 중복 발급될 수 있었습니다."
       solution: "MySQL Named Lock과 AOP로 회원별 요청을 순차 처리하고, 락 전용 DataSource로 서비스 커넥션 풀을 보호했습니다."
-      outcome: "동시에 요청해도 같은 질문을 반환하며, 중복 발급 0건을 검증했습니다."
+      outcome: "동시 요청 3건이 모두 같은 질문을 받아, 중복 발급 0건을 검증했습니다."
       number: '02'
       nav: 중복 발급 방지
       title: 하루 한 번의 발급을 지키는 동시성 제어
       summary: MySQL Named Lock · 회원별 순차 처리
-      result: 동시 요청 → 같은 질문 반환
+      result: 동시 요청 3건 → 중복 발급 0건
       alt: 요청 A가 질문을 발급하는 동안 요청 B가 기다렸다가 같은 질문을 받는 그림
     - id: report-notification
       problem: "Slack 전송이 실패하면 신고 알림이 운영자에게 전달되지 않았습니다."

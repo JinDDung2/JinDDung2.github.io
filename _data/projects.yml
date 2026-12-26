@@ -22,7 +22,7 @@
   name: 모은
   quote: 목표 기반 개인 자산관리 AI 에이전트
   portfolio: /portfolio/moeun/
-  dates: 2026.11.12 ~ 2026.11.26
+  dates: 2026.11.12 ~ 2026.11.27
   role: 팀 3명 · AI 서버 전담 (AI 대화·설명 에이전트, 공시 기반 RAG 검색, AI 답변 숫자 검증)
   stack: [Python 3.12, FastAPI, Claude API, OpenAI Embedding, PostgreSQL + pgvector]
   team_stack: Spring Boot, React
@@ -39,7 +39,7 @@
   github: kids-ground/adevspoon-backend
   portfolio: /portfolio/adevspoon/
   dates: 개발 2024.03 ~ 2024.06 · 운영 ~ 2025.01
-  role: 팀 5명 · 백엔드 20% 기여
+  role: 팀 5명 · 백엔드의 20% 기여 (후발 참여)
   stack: [Kotlin 1.9.20, Spring Boot 3.2.1, MySQL]
   # 대표 사례 3개는 _data/portfolio.yml 의 cases 에 있음
   highlights:
