@@ -1,0 +1,14 @@
+{%- assign case = include.case -%}
+<article class="case-card{% if include.wide %} case-card--wide{% endif %}">
+  <div class="visual{% if include.wide %} visual--dark{% endif %}" role="img" aria-label="{{ case.alt }}">{% include covers/{{ case.id }}.svg %}</div>
+  <div class="case-card__body">
+    {%- if case.note -%}<p class="case-card__note">{{ case.note }}</p>{%- endif -%}
+    <h4><a href="{{ include.url | append: '#' | append: case.id | relative_url }}">{{ case.title }}</a></h4>
+    <p class="case-card__outcome">{{ case.outcome }}</p>
+    <dl>
+      <div><dt>문제</dt><dd>{{ case.problem }}</dd></div>
+      <div><dt>해결</dt><dd>{{ case.solution }}</dd></div>
+    </dl>
+    <span class="case-card__more" aria-hidden="true">자세히 보기 →</span>
+  </div>
+</article>

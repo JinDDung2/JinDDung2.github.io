@@ -1,11 +1,12 @@
 <a class="skip-link" href="#main">본문으로 이동</a>
-<header class="site-bar">
+<header class="site-bar{% if include.sticky %} site-bar--sticky{% endif %}">
   <div class="wrap site-bar__inner">
-    <a class="identity" href="{{ '/portfolio/' | relative_url }}">{{ site.name }}<span>Backend Developer</span></a>
-    <nav aria-label="주 메뉴">
-      <a href="{{ '/portfolio/' | relative_url }}" {% if page.url == '/portfolio/' %}aria-current="page"{% endif %}>포트폴리오</a>
-      <a href="{{ '/' | relative_url }}">이력서</a>
-      <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <a class="identity" href="{{ '/' | relative_url }}">{{ site.name }}</a>
+    <nav aria-label="주 메뉴" {% if include.sticky %}data-spy{% endif %}>
+      <a href="{{ '/#about' | relative_url }}">소개</a>
+      <a href="{{ '/#projects' | relative_url }}">프로젝트</a>
+      <a href="{{ '/#career' | relative_url }}">경력</a>
+      <a href="{{ '/#contact' | relative_url }}">연락처</a>
     </nav>
   </div>
 </header>

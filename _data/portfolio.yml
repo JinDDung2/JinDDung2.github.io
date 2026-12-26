@@ -14,63 +14,94 @@
 #       title: AI 추출 결과를 검증 가능한 상품 데이터로
 #       summary: 원문 근거 검사 · 전량 대조 · 미검수 빌드 차단
 #       result: 43개 상품 대조 · 11개 상품 오류 수정
-#       image: /assets/portfolio/extraction-verification.svg
-#       alt: AI 구조화 결과에 원문과 합계 검사를 적용하고 전량 검수한 뒤 빌드를 허용하는 흐름
+# #       alt: AI 구조화 결과에 원문과 합계 검사를 적용하고 전량 검수한 뒤 빌드를 허용하는 흐름
 #     - id: personal-interest
 #       number: '02'
 #       title: 개인별 적용금리와 세후 이자의 계산 규칙 보장
 #       summary: 정수 bp 합산 · 최고금리 상한 · 단리와 월복리
 #       result: 계산·순위·UI·공유 URL 테스트 66개 통과
-#       image: /assets/portfolio/personal-interest.svg
-#       alt: 선택한 우대조건으로 적용금리를 구하고 단리 또는 월복리의 세후 이자로 상품을 정렬하는 흐름
+# #       alt: 선택한 우대조건으로 적용금리를 구하고 단리 또는 월복리의 세후 이자로 상품을 정렬하는 흐름
+
+- id: moeun
+  name: 모은
+  role: AI 서버 전담 · 팀 3명
+  period: 2026.11.12 ~ 2026.11.26
+  summary: 목표 기반 개인 자산관리 AI 에이전트
+  focus: 모델 출력보다 서버가 기록한 사실을 믿도록 설계했습니다.
+  url: /portfolio/moeun/
+  stack: [Python, FastAPI, Claude API, OpenAI Embedding, PostgreSQL + pgvector]
+  cases:
+    - id: answer-trust
+      problem: "모델은 금액을 잘못 계산하거나, 검색하지 않은 근거 번호를 지어낼 수 있습니다."
+      solution: "계산은 Spring 엔진이 맡고, AI는 결과만 인용합니다. 답변 속 숫자는 계산 결과와 글자 단위로, 인용은 서버가 기록한 청크 id와 대조합니다."
+      outcome: "근거 없는 숫자가 있으면 답변 전체를 차단하고, 실제로 검색된 인용만 남깁니다."
+      number: '01'
+      nav: 숫자·인용 검증
+      title: 근거 없는 숫자와 인용을 막는 답변 검증
+      summary: 계산은 엔진이, 설명은 AI가 맡는 구조
+      result: 근거 없는 숫자 → 답변 차단
+      alt: AI 답변의 숫자를 계산 결과와 대조해 일치하면 내보내고 다르면 차단하는 그림
+    - id: search-scope
+      problem: "나스닥 ETF의 위험을 물었는데 S&P500 공시를 인용했습니다."
+      solution: "종목 코드 필터를 적용하고, 모델이 종목을 빠뜨려도 서버가 필터를 겁니다."
+      outcome: "코스피200 위험 질문으로 확인했을 때, 상위 5개 중 다른 종목 청크가 2건에서 0건으로 줄었습니다."
+      number: '02'
+      nav: 종목 필터
+      title: 다른 종목의 공시가 섞이지 않는 검색
+      summary: 종목 코드 필터 · 서버가 보장하는 검색 범위
+      result: 다른 종목 청크 2건 → 0건
+      alt: 상위 5개 청크 중 다른 종목이 2개 섞여 있던 결과가 모두 같은 종목으로 바뀐 그림
+    - id: search-quality
+      problem: "사람이 훑어본 판정으로는 개선 전후를 비교할 수 없었습니다."
+      solution: "골든 셋 30문항을 만들고 하이브리드 검색과 검색어 재작성을 적용했습니다."
+      outcome: "Hit@5 0.80 → 1.00, MRR@5 0.55 → 0.92 (LLM 판정 기준). 채점이 엇갈린 청킹 개선은 효과로 주장하지 않았습니다."
+      number: '03'
+      nav: 검색 품질 측정
+      note: 해커톤 이후 개인 실험
+      title: 감 대신 골든 셋으로 측정한 검색 품질
+      summary: 하이브리드 검색 · 검색어 재작성 · 교차 채점
+      result: Hit@5 0.80 → 1.00
+      alt: Hit@5가 벡터 검색 0.80, 하이브리드 0.93, 검색어 재작성 1.00으로 오르는 막대그래프
 
 - id: adevspoon
   name: 개발 한 스푼
-  role: Backend · 팀 기여 30%
+  role: Backend 20% 기여 · 팀 5명
   period:
     - 개발 2024.03 ~ 2024.06
-    - 운영 2024.01 ~ 2025.01
-  summary: 하루 한 질문으로 CS를 학습하는 모바일 애플리케이션
-  focus: 사용자별 발급 정책을 지키고, 놓친 신고 알림을 복구했습니다.
+    - 운영 ~ 2025.01
+  summary: CS 문답 기반 학습 애플리케이션
+  focus: 사용자의 불편과 데이터의 오류를 함께 고쳤습니다.
   url: /portfolio/adevspoon/
   github: https://github.com/kids-ground/adevspoon-backend
-  stack: [Kotlin, Spring Boot, MySQL]
+  stack: [Kotlin, Spring Boot, JPA, MySQL, Slack Webhook]
   cases:
+    - id: category-question
+      problem: "질문을 무작위로 발급해, 관심 없는 분야의 질문은 답변 없이 넘기는 회원이 많았습니다."
+      solution: "회원이 고른 관심 카테고리 안에서 질문을 발급하고, 이미 받은 질문은 후보에서 뺐습니다."
+      outcome: "하루 평균 답변 회원이 150명 중 100명에서 120명으로 늘었습니다."
+      number: '01'
+      nav: 관심 카테고리
+      title: 관심 카테고리 발급으로 늘린 답변 참여
+      summary: 회원이 고른 분야 안에서 질문 발급
+      result: 답변 회원 66.7% → 80.0%
+      alt: 하루 평균 회원 150명 중 답변한 회원이 100명에서 120명으로 늘어난 그림
     - id: daily-question
-      number: '01'
+      problem: "같은 회원이 동시에 요청하면 오늘의 질문이 중복 발급될 수 있었습니다."
+      solution: "MySQL Named Lock과 AOP로 회원별 요청을 순차 처리하고, 락 전용 DataSource로 서비스 커넥션 풀을 보호했습니다."
+      outcome: "동시에 요청해도 같은 질문을 반환하며, 중복 발급 0건을 검증했습니다."
+      number: '02'
+      nav: 중복 발급 방지
       title: 하루 한 번의 발급을 지키는 동시성 제어
-      summary: MySQL Named Lock · 사용자 단위 임계구역
-      result: 동시 요청 3개 → 동일 질문 ID
-      image: /assets/portfolio/daily-question.png
-      alt: 두 동시 요청이 각각 발급되던 흐름을 사용자별 락과 이력 재조회로 직렬화한 구조
+      summary: MySQL Named Lock · 회원별 순차 처리
+      result: 동시 요청 → 같은 질문 반환
+      alt: 요청 A가 질문을 발급하는 동안 요청 B가 기다렸다가 같은 질문을 받는 그림
     - id: report-notification
-      number: '02'
+      problem: "Slack 전송이 실패하면 신고 알림이 운영자에게 전달되지 않았습니다."
+      solution: "신고와 Outbox를 같은 트랜잭션에 저장하고, 커밋 후 비동기로 발송합니다."
+      outcome: "일시적인 실패는 최대 4회까지 시도하고, 최종 실패는 원인을 남깁니다. 8개 스레드 동시 처리에서도 발송은 1회였습니다."
+      number: '03'
+      nav: 알림 유실 방지
       title: 누락된 신고 알림을 복구 가능한 작업으로
-      summary: Transactional Outbox · 커밋 후 전송 · Scheduler
-      result: 발송 실패 → 상태 기록 → 재처리
-      image: /assets/portfolio/report-notification.png
-      alt: 신고와 Outbox를 같은 트랜잭션에 저장하고 Slack 발송 실패를 스케줄러로 재처리하는 구조
-- id: givemeticon
-  name: Givemeticon
-  role: Backend
-  period: 2023.09 ~ 2024.01
-  summary: 만료가 임박한 기프티콘을 사고파는 중고거래 플랫폼
-  focus: 선착순 쿠폰 발급 구조를 측정 결과에 따라 재설계하고, 인기순 조회의 성능을 개선했습니다.
-  url: /portfolio/givemeticon/
-  github: https://github.com/f-lab-edu/givemeticon
-  stack: [Java, Spring Boot, MyBatis, MySQL, Redis, RabbitMQ]
-  cases:
-    - id: coupon-consistency
-      number: '01'
-      title: 측정 결과를 따라 세 번 바꾼 선착순 쿠폰 발급 구조
-      summary: MySQL 판정 → Redis 판정 → RabbitMQ 접수 + MySQL 단일 판정
-      result: 초과 발급 7건 → 0건 · DB 48초 중단에도 유실 0
-      image: /assets/portfolio/coupon-consistency.png
-      alt: 응답 전에 MySQL이 재고 행을 잠그고 판정하던 구조를 RabbitMQ 접수와 MySQL 단일 판정으로 바꾼 구조
-    - id: popular-query
-      number: '02'
-      title: 인기순 조회에서 반복 집계 비용 제거
-      summary: 사전 집계 메타 테이블 · 커버링 인덱스
-      result: 4.6초 → 145ms · 약 96% 개선
-      image: /assets/portfolio/popular-query.png
-      alt: 조회마다 좋아요를 집계하던 방식에서 쓰기 때 집계값을 갱신하고 조회 때 읽는 방식으로 전환한 구조
+      summary: Transactional Outbox · 상태 기반 재처리
+      result: 8개 스레드 동시 처리 → 발송 1회
+      alt: 신고와 발송 요청을 함께 저장하고 Slack 전송에 실패하면 다시 보내는 그림

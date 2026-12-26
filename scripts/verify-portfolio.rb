@@ -2,11 +2,11 @@ require "nokogiri"
 require "uri"
 
 root = ARGV.fetch(0, "_site")
-pages = %w[index.html portfolio/index.html portfolio/adevspoon/index.html portfolio/givemeticon/index.html]
+pages = %w[index.html portfolio/index.html portfolio/adevspoon/index.html portfolio/moeun/index.html]
 errors = []
 pages.each do |page|
   document = Nokogiri::HTML(File.read(File.join(root, page)))
-  document.css("a[href], img[src], link[rel=stylesheet]").each do |element|
+  document.css("a[href], img[src], link[rel=stylesheet], script[src]").each do |element|
     href = element["href"] || element["src"]
     next if href.nil? || href.empty?
     uri = URI.parse(href)
@@ -39,6 +39,7 @@ end
 pages.each do |page|
   content = File.read(File.join(root, page))
   errors << "#{page}: hidden My Rate content leaked" if content.match?(/My Rate|RealRate|my-rate/i)
+  errors << "#{page}: removed Givemeticon content leaked" if content.match?(/givemeticon/i)
 end
 errors << "Reference artifacts were published" if File.exist?(File.join(root, "portfolio/artifacts"))
 abort(errors.join("\n")) unless errors.empty?

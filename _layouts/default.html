@@ -1,46 +1,120 @@
 <!DOCTYPE html>
-<html lang="{{ page.lang | default: site.lang | default: "ko" }}">
-
-{%- include head.html -%}
-    <meta property="og:image" content="https://t1.daumcdn.net/cfile/tistory/2237674457FB7EA215">
-<body>
-
-    {%- include header.html -%}
-
-    <main class="page-content" aria-label="Content">
-        <div class="wrapper">
-
-            {%- include about.html -%}
-
-            <!-- {%- if site.data.experience.size > 0 -%}
-                {%- include experience.html -%}
-            {%- endif -%} -->
-
-            {%- if site.data.projects.size > 0 -%}
-                {%- include projects.html -%}
-            {%- endif -%}
-
-            <!-- {%- if site.data.skill.size > 0 -%}
-                {%- include skill.html -%}
-            {%- endif -%} -->
-
-            {%- if site.data.certifications.size > 0 -%}
-                {%- include certifications.html -%}
-            {%- endif -%}
-
-            {%- if site.data.education.size > 0 -%}
-                {%- include education.html -%}
-            {%- endif -%}
-
-
-
+<html lang="ko">
+{% include head.html %}
+<body id="top" class="home">
+  {% include portfolio/nav.html sticky=true %}
+  <main id="main">
+    <section class="intro" aria-labelledby="hero-title">
+      <div class="wrap hero">
+        <div class="hero__who">
+          <img class="hero__photo" src="{{ '/images/profile.jpg' | relative_url }}" alt="{{ site.name }} 프로필 사진" width="354" height="472">
+          <p><strong>{{ site.name }}</strong><span>{{ site.title }}</span></p>
         </div>
-    </main>
+        <div class="hero__text">
+          <h1 id="hero-title">문제를 재현하고,<br><em>측정으로 해결을<br>확인합니다</em></h1>
+          <p class="hero__lead">Kotlin·Spring 백엔드와 Python AI 서버를 개발합니다.</p>
+          <div class="actions">
+            <a class="btn btn--light" href="#projects">프로젝트 보기</a>
+            <a class="btn btn--ghost" href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+      <ul class="stats">
+        {%- for stat in site.data.stats -%}
+        <li><a href="{{ stat.url | relative_url }}">
+          <span class="stats__value">{% if stat.before %}<span class="stats__before">{{ stat.before }}<span aria-hidden="true"> →</span><span class="sr-only">에서</span></span>{% endif %}<strong>{{ stat.value }}{% if stat.unit %}<small>{{ stat.unit }}</small>{% endif %}</strong></span>
+          <span class="stats__label">{{ stat.label }}</span>
+          <span class="stats__note">{{ stat.note }}</span>
+        </a></li>
+        {%- endfor -%}
+      </ul>
+      </div>
+    </section>
 
-    {%- include footer.html -%}
-    {% if site.darkmode == false %}
-    <script src="{{ '/assets/js/index.js' | relative_url }}"></script>
-  {% endif %}
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="wrap about">
+        <div>
+          <h2 id="about-title">해결 기술보다<br>원인을 먼저 찾습니다</h2>
+          <div class="about__text">{{ site.about_content | markdownify }}</div>
+        </div>
+        <dl class="skills">
+          {%- for skill in site.data.skills -%}
+          {%- assign names = skill.items | split: ', ' -%}
+          <div><dt>{{ skill.name }}</dt><dd>{% for name in names %}<span>{{ name }}</span>{% endfor %}</dd></div>
+          {%- endfor -%}
+        </dl>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="projects" aria-labelledby="projects-title">
+      <div class="wrap">
+        <h2 id="projects-title">프로젝트</h2>
+        <p class="section__lead">어떤 문제를 어떻게 풀었고, 무엇이 달라졌는지 정리했습니다.</p>
+        {%- for project in site.data.projects -%}
+        {%- assign detail = site.data.portfolio | where: 'id', project.id | first -%}
+        <section class="project" aria-labelledby="project-{{ project.id }}">
+          <header class="project__band">
+            <div>
+              <h3 id="project-{{ project.id }}">{{ project.name }}</h3>
+              <p class="project__quote">{{ project.quote }}</p>
+            </div>
+            <div class="actions">
+              {%- if project.github -%}<a class="btn" href="https://github.com/{{ project.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>{%- endif -%}
+              <a class="btn btn--dark" href="{{ project.portfolio | relative_url }}">상세 보기</a>
+            </div>
+            <dl class="project__facts">
+              <div><dt>기간</dt><dd>{{ project.dates }}</dd></div>
+              <div><dt>역할</dt><dd>{{ project.role }}</dd></div>
+              <div><dt>기술</dt><dd>{{ project.stack | join: ', ' }}{% if project.team_stack %} (팀: {{ project.team_stack }}){% endif %}</dd></div>
+            </dl>
+          </header>
+          <div class="cases">
+            {%- for case in detail.cases -%}
+              {%- if forloop.first -%}{% include site/case-card.html case=case url=detail.url wide=true %}{%- else -%}{% include site/case-card.html case=case url=detail.url wide=false %}{%- endif -%}
+            {%- endfor -%}
+          </div>
+          <div class="also">
+            <h4>이런 일도 했습니다</h4>
+            <dl>
+              {%- for point in project.highlights -%}
+              <div><dt>{{ point.title }}</dt><dd>{{ point.text | markdownify }}</dd></div>
+              {%- endfor -%}
+            </dl>
+          </div>
+        </section>
+        {%- endfor -%}
+      </div>
+    </section>
+
+    <section class="section" id="career" aria-labelledby="career-title">
+      <div class="wrap">
+        <h2 id="career-title">경력과 교육</h2>
+        <ol class="timeline">
+          {%- for job in site.data.experience -%}
+          <li><p class="timeline__date">{{ job.dates }}</p><div><h3>{{ job.company }} <span>경력</span></h3><p>{{ job.job_title }}</p></div></li>
+          {%- endfor -%}
+          {%- for school in site.data.education -%}
+          <li><p class="timeline__date">{{ school.dates }}</p><div><h3>{{ school.name }} <span>교육</span></h3><p>{{ school.description }}</p></div></li>
+          {%- endfor -%}
+          {%- for cert in site.data.certifications reversed -%}
+          <li><p class="timeline__date"><time datetime="{{ cert.datetime }}">{{ cert.date }}</time></p><div><h3>{{ cert.name }} <span>자격증</span></h3></div></li>
+          {%- endfor -%}
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact__grid">
+      <h2 id="contact-title">편하게<br>연락 주세요</h2>
+      <dl>
+        <div><dt>이메일</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a><button type="button" class="copy" data-copy="{{ site.email }}" aria-live="polite" hidden>복사</button></dd></div>
+        <div><dt>전화</dt><dd><a href="tel:{{ site.phone | remove: '-' }}">{{ site.phone }}</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer">github.com/{{ site.github_username }}</a></dd></div>
+        <div><dt>블로그</dt><dd><a href="{{ site.website }}" target="_blank" rel="noopener noreferrer">{{ site.website | remove: 'https://' }}</a></dd></div>
+      </dl>
+    </div>
+  </footer>
 </body>
-
 </html>

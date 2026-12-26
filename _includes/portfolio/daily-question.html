@@ -1,18 +1,24 @@
-<figure class="structure" data-diagram="daily-question">
-  <figcaption>발급 판단의 보호 범위 · 동일 사용자 기준</figcaption>
-  <div class="diagram-grid">
-    <div class="diagram-side before">
-      <div class="diagram-label">BEFORE <span>두 요청이 같은 빈 이력을 조회</span></div>
-      <div class="flow"><div class="node">요청 A</div><span class="arrow" aria-hidden="true">→</span><div class="node">오늘 이력 없음</div><span class="arrow" aria-hidden="true">→</span><div class="node risk">신규 발급</div></div>
-      <div class="flow"><div class="node">요청 B</div><span class="arrow" aria-hidden="true">→</span><div class="node">오늘 이력 없음</div><span class="arrow" aria-hidden="true">→</span><div class="node risk">신규 발급</div></div>
-      <p class="flow-caption">조회와 저장 사이에 <strong>같은 판단이 중복 실행</strong></p>
-    </div>
-    <div class="diagram-side after">
-      <div class="diagram-label">AFTER <span>사용자별 MySQL Named Lock</span></div>
-      <div class="flow"><div class="node good">락 획득<small>다음 요청은 대기</small></div><span class="arrow" aria-hidden="true">→</span><div class="node">트랜잭션 시작</div></div>
-      <div class="down" aria-hidden="true">↓</div>
-      <div class="scope"><span class="scope-label">조회 → 판단 → 저장을 하나의 임계구역으로</span><div class="flow"><div class="node">최신 이력 재조회</div><span class="arrow" aria-hidden="true">→</span><div class="node good">기존 반환 / 신규 발급</div></div></div>
-      <p class="flow-caption"><strong>Commit 이후 락 해제</strong> → 다음 요청 진입</p>
-    </div>
-  </div>
+<figure class="figure figure--key">
+  <figcaption>같은 회원의 요청은 한 줄로 처리합니다<small>다른 회원은 락 키가 달라 서로 기다리지 않습니다.</small></figcaption>
+  <div class="figure__body"><div class="figure__wide">
+<svg viewBox="0 0 1000 300" role="img" aria-label="요청 A가 락을 잡고 질문을 발급하는 동안 요청 B가 기다렸다가 같은 질문을 받는 시간 흐름"><defs><marker id="lk1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#66727a"/></marker></defs><defs><marker id="lk2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9b4949"/></marker></defs>
+<text class="d-t d-l" x="10" y="78">요청 A</text><text class="d-t d-l" x="10" y="198">요청 B</text>
+<rect class="d-zone" x="90" y="24" width="450" height="100" rx="12"/><text class="d-s d-l d-a" x="106" y="18">A가 락을 가진 구간</text>
+<rect class="d-main" x="106" y="44" width="110" height="60" rx="8"/><text class="d-t d-w" x="161.0" y="79.0">락 획득</text>
+<rect class="d-soft" x="236" y="44" width="164" height="60" rx="8"/><text class="d-t " x="318.0" y="71.0">이력 없음</text><text class="d-s " x="318.0" y="91.0">새 질문 저장</text>
+<rect class="d-soft" x="420" y="44" width="104" height="60" rx="8"/><text class="d-t " x="472.0" y="79.0">커밋</text>
+<rect class="d-wait" x="106" y="164" width="418" height="60" rx="8"/><text class="d-t " x="315.0" y="199.0">같은 회원의 락을 기다림</text>
+<rect class="d-zone" x="556" y="144" width="430" height="100" rx="12"/><text class="d-s d-l d-a" x="572" y="264">B가 락을 가진 구간</text>
+<rect class="d-main" x="572" y="164" width="104" height="60" rx="8"/><text class="d-t d-w" x="624.0" y="199.0">락 획득</text>
+<rect class="d-soft" x="696" y="164" width="140" height="60" rx="8"/><text class="d-t " x="766.0" y="199.0">A의 이력 확인</text>
+<rect class="d-soft" x="856" y="164" width="114" height="60" rx="8"/><text class="d-t " x="913.0" y="191.0">같은 질문</text><text class="d-s " x="913.0" y="211.0">반환</text>
+<path class="d-line" d="M216 74H234" marker-end="url(#lk1)" />
+<path class="d-line" d="M400 74H418" marker-end="url(#lk1)" />
+<path class="d-line" d="M540 74H624V162" marker-end="url(#lk1)" />
+<text class="d-s d-l" x="636" y="100">커밋 이후 락 해제</text>
+<path class="d-line" d="M524 194H570" marker-end="url(#lk1)" />
+<path class="d-line" d="M676 194H694" marker-end="url(#lk1)" />
+<path class="d-line" d="M836 194H854" marker-end="url(#lk1)" />
+<path class="d-line" d="M106 286H986" marker-end="url(#lk1)"/><text class="d-s d-l" x="10" y="290">시간</text></svg>
+  </div><ol class="steps only-narrow" aria-label="락 처리 순서"><li class="key"><strong>요청 A · 락 획득</strong>요청 B는 같은 회원의 락을 기다림</li><li><strong>요청 A · 새 질문 저장</strong>오늘 발급 이력이 없어 새로 발급</li><li><strong>요청 A · 커밋 후 락 해제</strong>저장이 끝난 뒤에만 락을 풂</li><li class="key"><strong>요청 B · 락 획득</strong>이제 A가 저장한 이력이 보임</li><li><strong>요청 B · 같은 질문 반환</strong>추가 발급 없음</li></ol></div>
 </figure>
